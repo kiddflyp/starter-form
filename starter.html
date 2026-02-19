@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Artista | Draikotune Music Distribution</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <style>
+        :root {
+            --primary: #ffffff;
+            --accent: #3b82f6;
+            --bg: #030303;
+            --card-bg: #0a0a0a;
+            --input-bg: #121212;
+            --border: #222222;
+            --text-muted: #888888;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at top right, #111, transparent), radial-gradient(circle at bottom left, #050505, transparent);
+            color: var(--primary);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background: var(--card-bg);
+            max-width: 520px;
+            width: 100%;
+            padding: 50px 40px;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Efecto de luz superior */
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #444, transparent);
+        }
+
+        .logo-wrapper {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-wrapper img {
+            max-width: 200px;
+            height: auto;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.1));
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-header h1 {
+            font-size: 20px;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.5px;
+            color: var(--primary);
+        }
+
+        .form-header p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        .form-group { margin-bottom: 24px; }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #eee;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+            outline: none;
+            background: #161616;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .radio-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .radio-card {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .radio-card:hover { border-color: #444; }
+
+        .radio-card input { width: auto; margin-right: 12px; accent-color: var(--accent); }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: var(--primary);
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255,255,255,0.1);
+            filter: brightness(0.9);
+        }
+
+        button:disabled {
+            background: #222;
+            color: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Ajuste reCAPTCHA para diseño oscuro */
+        .captcha-container {
+            display: flex;
+            justify-content: center;
+            margin: 25px 0;
+        }
+
+        #success-msg {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            border-radius: 20px;
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid var(--success);
+        }
+
+        #success-msg h3 { color: var(--success); font-size: 24px; margin-bottom: 10px; }
+        #success-msg p { color: #a1a1aa; line-height: 1.6; }
+
+        /* Terms checkbox */
+        .terms-group {
+            margin-bottom: 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .terms-group input[type="checkbox"] {
+            width: 20px;
+            min-width: 20px;
+            height: 20px;
+            margin: 0;
+            margin-top: 2px;
+            padding: 0;
+            border-radius: 6px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            box-sizing: border-box;
+        }
+
+        .terms-group input[type="checkbox"]:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        }
+
+        .terms-label {
+            font-size: 13px;
+            font-weight: 400;
+            color: #aaa;
+            text-transform: none;
+            letter-spacing: 0;
+            line-height: 1.5;
+            margin: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .terms-label a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .terms-label a:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        .terms-error {
+            display: none;
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .char-warning {
+            display: none;
+            color: #f59e0b;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        /* STARTER badge */
+        .plan-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #1a2a4a, #0f1e35);
+            border: 1px solid #2563eb55;
+            color: #60a5fa;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            box-shadow: 0 0 12px rgba(59,130,246,0.15);
+        }
+
+        .plan-badge::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #3b82f6;
+            box-shadow: 0 0 6px #3b82f6;
+            display: inline-block;
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo-wrapper">
+        <img src="https://info.draikotune.com/wp-content/uploads/2025/07/image-23-1.png" alt="Draikotune Logo">
+    </div>
+
+    <div class="form-header">
+        <div style="display:flex;justify-content:center;margin-bottom:10px;">
+            <span class="plan-badge">Starter</span>
+        </div>
+        <h1>DISTRIBUCIÓN MUSICAL</h1>
+        <p>Completa tu solicitud para unirte a Draikotune</p>
+    </div>
+
+    <form id="artistForm">
+        <div class="form-group">
+            <label>Nombres Completos</label>
+            <input type="text" name="nombres" required placeholder="Nombres y Apellidos" maxlength="110" data-maxlength="110">
+            <span class="char-warning" id="warn-nombres">⚠ Alcanzaste el límite de caracteres permitidos.</span>
+        </div>
+
+        <div class="form-group">
+            <label>Nombre de Artista</label>
+            <input type="text" name="artista" required placeholder="Tu nombre Artistico" maxlength="110" data-maxlength="110">
+            <span class="char-warning" id="warn-artista">⚠ Alcanzaste el límite de caracteres permitidos.</span>
+        </div>
+
+        <div class="form-group">
+            <label>URL de tu Música</label>
+            <input type="url" name="url_musica" required placeholder="Spotify, YouTube o SoundCloud" maxlength="210" data-maxlength="210">
+            <span class="char-warning" id="warn-url_musica">⚠ Alcanzaste el límite de caracteres permitidos.</span>
+        </div>
+
+        <div class="form-group">
+            <label>Correo Electrónico</label>
+            <input type="email" name="email" required placeholder="email@example.com" maxlength="110" data-maxlength="110">
+            <span class="char-warning" id="warn-email">⚠ Alcanzaste el límite de caracteres permitidos.</span>
+        </div>
+
+        <div class="form-group">
+            <label>País</label>
+            <select name="pais" id="pais-list" required>
+                <option value="">Selecciona tu ubicación</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>¿Controlas los derechos de autor?</label>
+            <div class="radio-grid">
+                <label class="radio-card"><input type="radio" name="derechos" value="Si" required> Sí</label>
+                <label class="radio-card"><input type="radio" name="derechos" value="No"> No</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>¿Usas otro distribuidor actualmente?</label>
+            <div class="radio-grid">
+                <label class="radio-card"><input type="radio" name="otro_dist" value="Si" required> Sí</label>
+                <label class="radio-card"><input type="radio" name="otro_dist" value="No"> No</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Nombre del Distribuidor actual</label>
+            <input type="text" name="cual_dist" placeholder="DistroKid, TuneCore, etc. (Opcional)" maxlength="110" data-maxlength="110">
+            <span class="char-warning" id="warn-cual_dist">⚠ Alcanzaste el límite de caracteres permitidos.</span>
+        </div>
+
+        <div class="terms-group">
+            <input type="checkbox" id="terminos" name="terminos">
+            <label class="terms-label" for="terminos">
+                Acepto los <a href="https://draikotune.com/termino-y-condiciones/" target="_blank" rel="noopener noreferrer">términos y condiciones</a> de Draikotune Music Distribution SAC.
+            </label>
+        </div>
+        <div class="terms-error" id="terms-error">Debes aceptar los términos y condiciones para continuar.</div>
+
+        <div class="captcha-container">
+            <div class="g-recaptcha" data-sitekey="6LfiLnAsAAAAAEAiO9miY6ljxECTW5ZoBbFc-R8L" data-theme="dark"></div>
+        </div>
+
+        <button type="submit" id="submitBtn">ENVIAR SOLICITUD</button>
+    </form>
+
+    <div id="success-msg">
+        <h3>¡Recibido con éxito!</h3>
+        <p>Tu solicitud ha sido enviada al equipo de soporte de Draikotune.<br>Revisaremos tu material y te responderemos en un máximo de <strong>3 días hábiles</strong>.</p>
+    </div>
+</div>
+
+<script>
+    // Lista completa de 193 países miembros de la ONU (ordenados alfabéticamente en español)
+    const paises = [
+        "Afganistán","Albania","Alemania","Andorra","Angola","Antigua y Barbuda","Arabia Saudita",
+        "Argelia","Argentina","Armenia","Australia","Austria","Azerbaiyán","Bahamas","Bangladés",
+        "Barbados","Baréin","Bélgica","Belice","Benín","Bielorrusia","Bolivia","Bosnia y Herzegovina",
+        "Botsuana","Brasil","Brunéi","Bulgaria","Burkina Faso","Burundi","Bután","Cabo Verde",
+        "Camboya","Camerún","Canadá","Catar","Chad","Chile","China","Chipre","Colombia","Comoras",
+        "Congo","Corea del Norte","Corea del Sur","Costa de Marfil","Costa Rica","Croacia","Cuba",
+        "Dinamarca","Dominica","Ecuador","Egipto","El Salvador","Emiratos Árabes Unidos","Eritrea",
+        "Eslovaquia","Eslovenia","España","Estados Unidos","Estonia","Etiopía","Filipinas","Finlandia",
+        "Fiyi","Francia","Gabón","Gambia","Georgia","Ghana","Granada","Grecia","Guatemala","Guinea",
+        "Guinea-Bisáu","Guinea Ecuatorial","Guyana","Haití","Honduras","Hungría","India","Indonesia",
+        "Irak","Irán","Irlanda","Islandia","Islas Marshall","Islas Salomón","Israel","Italia",
+        "Jamaica","Japón","Jordania","Kazajistán","Kenia","Kirguistán","Kiribati","Kuwait","Laos",
+        "Lesoto","Letonia","Líbano","Liberia","Libia","Liechtenstein","Lituania","Luxemburgo",
+        "Madagascar","Malasia","Malaui","Maldivas","Malí","Malta","Marruecos","Mauricio","Mauritania",
+        "México","Micronesia","Moldavia","Mónaco","Mongolia","Montenegro","Mozambique","Namibia",
+        "Nauru","Nepal","Nicaragua","Níger","Nigeria","Noruega","Nueva Zelanda","Omán","Países Bajos",
+        "Pakistán","Palaos","Palestina","Panamá","Papúa Nueva Guinea","Paraguay","Perú","Polonia",
+        "Portugal","Reino Unido","República Centroafricana","República Checa","República del Congo",
+        "República Democrática del Congo","República Dominicana","Ruanda","Rumanía","Rusia","Samoa",
+        "San Cristóbal y Nieves","San Marino","San Vicente y las Granadinas","Santa Lucía",
+        "Santo Tomé y Príncipe","Senegal","Serbia","Seychelles","Sierra Leona","Singapur","Siria",
+        "Somalia","Sri Lanka","Suazilandia","Sudáfrica","Sudán","Sudán del Sur","Suecia","Suiza",
+        "Surinam","Tailandia","Tanzania","Tayikistán","Timor Oriental","Togo","Tonga","Trinidad y Tobago",
+        "Túnez","Turkmenistán","Turquía","Tuvalu","Ucrania","Uganda","Uruguay","Uzbekistán","Vanuatu",
+        "Venezuela","Vietnam","Yemen","Yibuti","Zambia","Zimbabue"
+    ];
+
+    const select = document.getElementById('pais-list');
+    paises.forEach(p => {
+        let opt = document.createElement('option');
+        opt.value = p; opt.textContent = p;
+        select.appendChild(opt);
+    });
+
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbwkud_77eSJtIU9yojflHVNKBzbplmjb3VxEdsbmJGOs91YjGb9OPVxRfesRdV_vRze/exec';
+    const form = document.getElementById('artistForm');
+    const btn = document.getElementById('submitBtn');
+    const termsCheckbox = document.getElementById('terminos');
+    const termsError = document.getElementById('terms-error');
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+
+        // Validar términos
+        if (!termsCheckbox.checked) {
+            termsError.style.display = 'block';
+            termsCheckbox.closest('.terms-group').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+        termsError.style.display = 'none';
+
+        if (grecaptcha.getResponse() == "") {
+            alert("Por favor, completa la verificación de seguridad.");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "ENVIANDO DATOS...";
+
+        fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+            .then(res => {
+                form.style.display = 'none';
+                document.getElementById('success-msg').style.display = 'block';
+            })
+            .catch(err => {
+                alert('Ocurrió un error. Verifica tu conexión e intenta de nuevo.');
+                btn.disabled = false;
+                btn.innerText = "ENVIAR SOLICITUD";
+            });
+    });
+
+    // Ocultar error de términos al hacer clic en el checkbox
+    termsCheckbox.addEventListener('change', () => {
+        if (termsCheckbox.checked) {
+            termsError.style.display = 'none';
+        }
+    });
+
+    // Límite de caracteres invisible con aviso visual
+    document.querySelectorAll('input[data-maxlength]').forEach(input => {
+        const limit = parseInt(input.getAttribute('data-maxlength'));
+        const warnEl = document.getElementById('warn-' + input.name);
+        input.addEventListener('input', () => {
+            if (!warnEl) return;
+            if (input.value.length >= limit) {
+                warnEl.style.display = 'block';
+            } else {
+                warnEl.style.display = 'none';
+            }
+        });
+    });
+</script>
+</body>
+</html>
